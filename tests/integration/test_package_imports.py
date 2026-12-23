@@ -111,34 +111,34 @@ def test_official_plugin_page_api_registers_embedded_dashboard_routes():
         api = module.PluginPageApi(plugin)
         api.register_routes()
 
-        assert module.PAGE_API_PREFIX == "/astrbot_plugin_self_learning/page"
+        assert module.PAGE_API_PREFIX == "/astrbot_plugin_self_learning_review/page"
         routes = {route: (handler, methods, desc) for route, handler, methods, desc in plugin.context.routes}
         expected_methods = {
-            "/astrbot_plugin_self_learning/page/overview": ["GET"],
-            "/astrbot_plugin_self_learning/page/dashboard": ["GET"],
-            "/astrbot_plugin_self_learning/page/jargon": ["GET"],
-            "/astrbot_plugin_self_learning/page/jargon/action": ["POST"],
-            "/astrbot_plugin_self_learning/page/style": ["GET"],
-            "/astrbot_plugin_self_learning/page/style/action": ["POST"],
-            "/astrbot_plugin_self_learning/page/reviews": ["GET"],
-            "/astrbot_plugin_self_learning/page/reviews/action": ["POST"],
-            "/astrbot_plugin_self_learning/page/persona": ["GET"],
-            "/astrbot_plugin_self_learning/page/persona/action": ["POST"],
-            "/astrbot_plugin_self_learning/page/content": ["GET"],
-            "/astrbot_plugin_self_learning/page/content/action": ["POST"],
-            "/astrbot_plugin_self_learning/page/graphs": ["GET"],
-            "/astrbot_plugin_self_learning/page/metrics": ["GET"],
-            "/astrbot_plugin_self_learning/page/monitoring": ["GET"],
-            "/astrbot_plugin_self_learning/page/integrations": ["GET"],
-            "/astrbot_plugin_self_learning/page/settings": ["GET"],
-            "/astrbot_plugin_self_learning/page/settings/action": ["POST"],
+            "/astrbot_plugin_self_learning_review/page/overview": ["GET"],
+            "/astrbot_plugin_self_learning_review/page/dashboard": ["GET"],
+            "/astrbot_plugin_self_learning_review/page/jargon": ["GET"],
+            "/astrbot_plugin_self_learning_review/page/jargon/action": ["POST"],
+            "/astrbot_plugin_self_learning_review/page/style": ["GET"],
+            "/astrbot_plugin_self_learning_review/page/style/action": ["POST"],
+            "/astrbot_plugin_self_learning_review/page/reviews": ["GET"],
+            "/astrbot_plugin_self_learning_review/page/reviews/action": ["POST"],
+            "/astrbot_plugin_self_learning_review/page/persona": ["GET"],
+            "/astrbot_plugin_self_learning_review/page/persona/action": ["POST"],
+            "/astrbot_plugin_self_learning_review/page/content": ["GET"],
+            "/astrbot_plugin_self_learning_review/page/content/action": ["POST"],
+            "/astrbot_plugin_self_learning_review/page/graphs": ["GET"],
+            "/astrbot_plugin_self_learning_review/page/metrics": ["GET"],
+            "/astrbot_plugin_self_learning_review/page/monitoring": ["GET"],
+            "/astrbot_plugin_self_learning_review/page/integrations": ["GET"],
+            "/astrbot_plugin_self_learning_review/page/settings": ["GET"],
+            "/astrbot_plugin_self_learning_review/page/settings/action": ["POST"],
         }
         assert set(expected_methods).issubset(routes)
         for route, methods in expected_methods.items():
             assert routes[route][1] == methods
 
-        assert routes["/astrbot_plugin_self_learning/page/overview"][0] == api.get_overview
-        assert routes["/astrbot_plugin_self_learning/page/settings/action"][0] == api.post_settings_action
+        assert routes["/astrbot_plugin_self_learning_review/page/overview"][0] == api.get_overview
+        assert routes["/astrbot_plugin_self_learning_review/page/settings/action"][0] == api.post_settings_action
 
         snapshot = api._build_webui_snapshot(_Plugin(), type("WebUI", (), {"host": "0.0.0.0", "port": 7833})())
         assert snapshot["dashboard_url"] == "http://127.0.0.1:7833"

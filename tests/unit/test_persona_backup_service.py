@@ -10,7 +10,12 @@ from pathlib import Path
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[2]
 PARENT = PACKAGE_ROOT.parent
-if str(PARENT) not in sys.path:
+_FORK_PKG_PARENT = PACKAGE_ROOT.parent / "_sl_fork_pkg"
+if _FORK_PKG_PARENT.is_dir():
+    while str(_FORK_PKG_PARENT) in sys.path:
+        sys.path.remove(str(_FORK_PKG_PARENT))
+    sys.path.insert(0, str(_FORK_PKG_PARENT))
+elif str(PARENT) not in sys.path:
     sys.path.insert(0, str(PARENT))
 
 

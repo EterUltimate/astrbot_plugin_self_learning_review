@@ -7,6 +7,24 @@ This module provides reusable test fixtures for WebUI testing:
 - Test data factories
 - Async test helpers
 """
+import sys as _sys
+from pathlib import Path as _Path
+
+# 审查 fork 本地测试：若存在 _sl_fork_pkg junction（指向本仓库、以包名命名），
+# 把包名优先钉到本仓库，避免 editable .pth 串到主仓库副本。
+# junction 不存在时（CI / 正常 checkout）此块为空操作。
+_FORK_PKG_PARENT = _Path(__file__).resolve().parents[2] / "_sl_fork_pkg"
+if _FORK_PKG_PARENT.is_dir():
+    _REPO_ROOT = _Path(__file__).resolve().parents[1]
+    for _p in (str(_FORK_PKG_PARENT), str(_REPO_ROOT), str(_REPO_ROOT.parent)):
+        while _p in _sys.path:
+            _sys.path.remove(_p)
+    _sys.path.insert(0, str(_REPO_ROOT))
+    _sys.path.insert(0, str(_FORK_PKG_PARENT))
+    # 抢占式导入：在 pytest 收集改动 sys.path 之前把包钉到本仓库
+    import importlib as _il
+    _il.import_module("astrbot_plugin_self_learning")
+
 import pytest
 import asyncio
 from types import SimpleNamespace

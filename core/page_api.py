@@ -19,7 +19,7 @@ from typing import Any, Awaitable, Callable, Mapping, Optional
 
 from astrbot.api import logger
 
-PLUGIN_NAME = "astrbot_plugin_self_learning"
+PLUGIN_NAME = "astrbot_plugin_self_learning_review"
 PAGE_API_PREFIX = f"/{PLUGIN_NAME}/page"
 
 

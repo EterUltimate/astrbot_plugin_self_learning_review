@@ -10,8 +10,11 @@ from astrbot.api.star import StarTools
 from pydantic import BaseModel, Field, ConfigDict, field_validator
 
 FULL_LEARNING_TARGET_MARKERS = {"*", "all", "all_users", "all_groups", "全部", "全量", "全体", "所有"}
-PLUGIN_NAME = "astrbot_plugin_self_learning"
-DEFAULT_DATA_DIR = "./data/plugin_data/astrbot_plugin_self_learning"
+PLUGIN_NAME = "astrbot_plugin_self_learning_review"
+# 审查专用 fork 的旧名数据目录：迁移来源，不再作为默认写入目标
+LEGACY_PLUGIN_NAME = "astrbot_plugin_self_learning"
+DEFAULT_DATA_DIR = "./data/plugin_data/astrbot_plugin_self_learning_review"
+LEGACY_DEFAULT_DATA_DIR = "./data/plugin_data/astrbot_plugin_self_learning"
 DEFAULT_DB_TYPE = "postgresql"
 SUPPORTED_DB_TYPES = {"sqlite", "mysql", "postgresql"}
 POSTGRESQL_DB_TYPE_ALIASES = {"postgres", "pg", "pgsql"}
@@ -39,11 +42,15 @@ LIGHTRAG_LIVINGMEMORY_COST_WARNING = (
 
 
 def uses_default_data_dir(configured_dir: str | None) -> bool:
-    """Recognize the empty setting and the default path saved by prior versions."""
+    """Recognize the empty setting and default paths saved by prior versions."""
     path = (configured_dir or "").strip()
-    return not path or os.path.normcase(os.path.normpath(path)) == os.path.normcase(
-        os.path.normpath(DEFAULT_DATA_DIR)
-    )
+    if not path:
+        return True
+    normalized = os.path.normcase(os.path.normpath(path))
+    return normalized in {
+        os.path.normcase(os.path.normpath(DEFAULT_DATA_DIR)),
+        os.path.normcase(os.path.normpath(LEGACY_DEFAULT_DATA_DIR)),
+    }
 
 
 def resolve_plugin_data_dir(configured_dir: str | None) -> str:

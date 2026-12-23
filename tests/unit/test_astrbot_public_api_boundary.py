@@ -17,7 +17,12 @@ from types import SimpleNamespace
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[2]
 PARENT = PACKAGE_ROOT.parent
-if str(PARENT) not in sys.path:
+_FORK_PKG_PARENT = PACKAGE_ROOT.parent / "_sl_fork_pkg"
+if _FORK_PKG_PARENT.is_dir():
+    while str(_FORK_PKG_PARENT) in sys.path:
+        sys.path.remove(str(_FORK_PKG_PARENT))
+    sys.path.insert(0, str(_FORK_PKG_PARENT))
+elif str(PARENT) not in sys.path:
     sys.path.insert(0, str(PARENT))
 
 SKIP_DIRS = {"tests", "astrbot_plugin_self_learning", "__pycache__", ".git", "node_modules", "web_src", "htmlcov"}
@@ -144,3 +149,45 @@ def test_legacy_default_data_is_copied_to_host_directory(monkeypatch, tmp_path):
     (target / "messages.db").write_bytes(b"new data")
     plugin_main._migrate_legacy_data_dir(str(target))
     assert (target / "messages.db").read_bytes() == b"new data"
+
+
+def test_plugin_name_matches_metadata_and_default_data_dir():
+    """审查 fork：PLUGIN_NAME/DEFAULT_DATA_DIR 必须与 metadata.yaml 的 name 一致。"""
+    import yaml
+    import astrbot_plugin_self_learning.main as plugin_main
+    from astrbot_plugin_self_learning import config as plugin_config
+    from astrbot_plugin_self_learning.core import page_api
+
+    metadata = yaml.safe_load(
+        (PACKAGE_ROOT / "metadata.yaml").read_text(encoding="utf-8")
+    )
+    name = metadata["name"]
+    assert plugin_config.PLUGIN_NAME == name
+    assert plugin_config.DEFAULT_DATA_DIR == f"./data/plugin_data/{name}"
+    assert plugin_main.PLUGIN_NAME == name
+    assert page_api.PLUGIN_NAME == name
+    assert page_api.PAGE_API_PREFIX == f"/{name}/page"
+
+
+def test_legacy_named_data_dir_is_migrated(monkeypatch, tmp_path):
+    """旧插件名目录（宿主与相对默认）的数据应迁移到新名目录，且不覆盖新数据。"""
+    import astrbot_plugin_self_learning.main as plugin_main
+    from astrbot_plugin_self_learning import config as plugin_config
+
+    monkeypatch.chdir(tmp_path)
+    host = tmp_path / "host" / "data"
+    legacy = host / "plugin_data" / plugin_config.LEGACY_PLUGIN_NAME
+    legacy.mkdir(parents=True)
+    (legacy / "messages.db").write_bytes(b"legacy data")
+    target = host / "plugin_data" / plugin_config.PLUGIN_NAME
+
+    plugin_main._migrate_legacy_data_dir(str(target))
+    assert (target / "messages.db").read_bytes() == b"legacy data"
+    assert (legacy / "messages.db").read_bytes() == b"legacy data"
+
+    (target / "messages.db").write_bytes(b"new data")
+    plugin_main._migrate_legacy_data_dir(str(target))
+    assert (target / "messages.db").read_bytes() == b"new data"
+
+    # 旧默认路径写进配置时也应识别为默认值，落到新名宿主目录
+    assert plugin_config.uses_default_data_dir(plugin_config.LEGACY_DEFAULT_DATA_DIR)

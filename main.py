@@ -26,6 +26,8 @@ except ImportError:  # 内部路径变动时由 StarTools 推导数据根，不�
 
 from .config import (
     DEFAULT_DATA_DIR,
+    LEGACY_DEFAULT_DATA_DIR,
+    LEGACY_PLUGIN_NAME,
     PLUGIN_NAME,
     PluginConfig,
     normalize_identifier_list,
@@ -52,6 +54,9 @@ def _migrate_legacy_data_dir(plugin_data_dir: str) -> None:
     astrbot_data_path = target.parent.parent
     legacy_candidates = [
         Path(DEFAULT_DATA_DIR).resolve(),
+        # 审查专用 fork：旧插件名的宿主数据目录与相对默认目录
+        astrbot_data_path / "plugin_data" / LEGACY_PLUGIN_NAME,
+        Path(LEGACY_DEFAULT_DATA_DIR).resolve(),
         astrbot_data_path / "self_learning_data",
         Path("data", "self_learning_data").resolve(),
     ]
