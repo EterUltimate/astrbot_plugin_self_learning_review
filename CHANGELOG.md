@@ -2,6 +2,17 @@
 
 所有重要更改都将记录在此文件中。
 
+## [6.0.1] - 2026-12-23
+
+### 修复：插件名与数据目录一致性（审查 finding）
+
+metadata.name 变更后 PLUGIN_NAME/DEFAULT_DATA_DIR 仍写死旧名，持久化数据会落到旧名目录。
+
+- config.py: PLUGIN_NAME/DEFAULT_DATA_DIR 与 metadata.name 对齐；新增 LEGACY_PLUGIN_NAME/LEGACY_DEFAULT_DATA_DIR，uses_default_data_dir 同时识别旧默认路径。
+- main.py: _migrate_legacy_data_dir 候选加入旧名宿主目录与旧相对默认目录，目标非空不覆盖。
+- core/page_api.py: PLUGIN_NAME 同步，内嵌页 API 前缀随名一致。
+- 新增回归：名称与 metadata 一致性、旧名目录迁移且不覆盖新数据。
+
 ## [6.0.0] - 2026-12-22
 
 ### 架构重构：清除死代码与双路径导入（能力零变更）
